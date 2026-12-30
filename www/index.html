@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>陀螺對撞戰</title>
+<meta name="claude:search" content="手指在螢幕上畫圈蓄力，放手後和電腦陀螺在戰鬥盤裡對撞。撞出盤外或撐得比較久就獲勝。類似戰鬥陀螺的觸控對戰小遊戲。">
+<style>
+:root{--bg:#e8eef6;--ink:#13233f;--bowl:#cfdbec;--rim:#2457c5;--hot:#e8590c;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1b33;--ink:#eaf1ff;--bowl:#1a2b4d;--rim:#5c8dff;--hot:#ff8a3d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1b33;--ink:#eaf1ff;--bowl:#1a2b4d;--rim:#5c8dff;--hot:#ff8a3d;color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"PingFang TC",sans-serif;display:flex;flex-direction:column;align-items:center;text-align:center;user-select:none;-webkit-user-select:none}
+#rpm{font-size:clamp(48px,16vw,80px);font-weight:900;font-style:italic;font-variant-numeric:tabular-nums;margin-top:12px;line-height:1}
+#sub{min-height:1.5em;margin:4px 12px}
+#wrap{flex:1;min-height:300px;width:100%;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#best{margin:8px 0 14px}
+</style>
+</head>
+<body>
+<div id="rpm">0</div>
+<div id="sub">你是橘色。快速畫圈，放手和藍色電腦對撞</div>
+<div id="wrap"><canvas id="c" aria-label="戰鬥盤，畫圈蓄力"></canvas></div>
+<div id="best"></div>
+<div style="display:flex;gap:8px">
+<button id="type" type="button" style="font:inherit;padding:8px 20px;margin-bottom:8px;border:2px solid var(--hot);border-radius:24px;background:none;color:inherit">陀螺：平衡型</button>
+<button id="arena" type="button" style="font:inherit;padding:8px 20px;margin-bottom:8px;border:2px solid var(--rim);border-radius:24px;background:none;color:inherit">場地：標準盤</button>
+</div>
+<button id="again" type="button" style="font:inherit;font-weight:700;padding:10px 32px;margin-bottom:14px;border:0;border-radius:24px;background:var(--rim);color:#fff">重置</button>
+<script src="three.min.js"></script>
+<script>
+const c=document.getElementById('c'),$=i=>document.getElementById(i);
+const TAU=Math.PI*2,GEAR=30;
+let W,H,R,state='ready',drag=false,id,lastA,lastT,w=0,t=0,me,cpu,spark=null,win=0,lose=0,prev=performance.now();
+const score=()=>$('best').textContent=`你 ${win} 勝　電腦 ${lose} 勝`;
+score();
+const ARENAS=[{n:'標準盤',k:1,out:2.1,h:.32,col:0x3f74d6,rail:true},{n:'深碗',k:1.8,out:2.8,h:.65,col:0x7b52c7,rail:true},{n:'平盤',k:.4,out:1.5,h:.06,col:0x2b9a7a,rail:false}];
+let zoom=1,ai=0,A=ARENAS[0];
+const ren=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,30);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334466,.6));
+const sun=new THREE.DirectionalLight(0xffffff,.95);sun.position.set(-2.6,3,1.2);scene.add(sun);ren.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;Object.assign(sun.shadow.camera,{left:-1.8,right:1.8,top:1.8,bottom:-1.8});
+function size(){W=c.clientWidth;H=c.clientHeight;ren.setSize(W,H,false);cam.aspect=W/H;
+const dist=Math.max(4.1,3.78/cam.aspect);cam.position.set(0,dist*.574,dist*.819);cam.lookAt(0,0,.08);cam.updateProjectionMatrix()}
+const floor=r=>A.h*r*r/1.2;
+const mat=(color,o)=>new THREE.MeshStandardMaterial(Object.assign({color,metalness:.35,roughness:.45},o));
+const add=(p,geo,m,y=0)=>{const x=new THREE.Mesh(geo,m);x.position.y=y;p.add(x);return x};
+let bowl;
+function build(){if(bowl){scene.remove(bowl);bowl.traverse(o=>o.geometry&&o.geometry.dispose())}
+bowl=new THREE.Group();const pts=[];for(let i=0;i<=20;i++){const r=i/20*1.25;pts.push(new THREE.Vector2(r,floor(r)-.01))}
+add(bowl,new THREE.LatheGeometry(pts,64),mat(A.col,{side:THREE.DoubleSide,metalness:.1})).receiveShadow=true;
+const ring=(r,t,col)=>{add(bowl,new THREE.TorusGeometry(r,t,8,80),mat(col),floor(r)).rotation.x=Math.PI/2};
+ring(1.26,.05,0xdfe6f2);for(const p of pads){const g=p.g=new THREE.Group(),n=new THREE.Vector3(-2*A.h*p.x/1.2,1,-2*A.h*p.y/1.2).normalize();
+g.position.set(p.x,floor(.5)+.012,p.y);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);bowl.add(g);
+p.m=new THREE.MeshBasicMaterial({color:p.col,transparent:true,side:THREE.DoubleSide});
+add(g,new THREE.RingGeometry(.12,.165,32),p.m);add(g,new THREE.CircleGeometry(.065,p.fx==='boost'?3:p.fx==='jump'?4:6),p.m)}if(A.rail)ring(.78,.012,0xffd43b);scene.add(bowl)}
+new ResizeObserver(size).observe(c);
+// 位置與速度以戰鬥盤半徑為單位
+// atk 撞擊力、mass 重量、dec 轉速流失、drive 移動力；n 刃數
+const TYPES=[{n:'平衡型',atk:1,mass:1,dec:1,drive:1,k:3,arm:[.13,.11],hub:6},{n:'攻擊型',atk:1.35,mass:.95,dec:1.3,drive:1.6,k:2,arm:[.17,.07],hub:4},{n:'防禦型',atk:.9,mass:1.4,dec:1.05,drive:.6,k:6,arm:[.09,.1],hub:8},{n:'持久型',atk:.8,mass:.95,dec:.65,drive:.7,k:12,arm:[.07,.05],hub:32}];
+let ti=0;
+const make=(x,col)=>({x,y:0,vx:0,vy:0,w:0,T:TYPES[ti],dir:1,a:0,col,out:false});
+function reset(){me=make(0,'--hot');cpu=null}
+reset();
+const angleAt=e=>{const r=c.getBoundingClientRect();return Math.atan2(e.clientY-r.top-H/2,e.clientX-r.left-W/2)};
+c.onpointerdown=e=>{try{ac=ac||new AudioContext();ac.resume()}catch(x){}if(drag)return;if(state==='drop'||state==='fight'){$('sub').textContent='對戰中，按「重置」可以馬上重來';return}reset();shake=0;bits=[];c.style.transform='';drag=true;id=e.pointerId;c.setPointerCapture(id);state='wind';w=0;lastA=angleAt(e);lastT=e.timeStamp;$('sub').textContent='畫圈畫快一點！'};
+c.onpointermove=e=>{if(!drag||e.pointerId!==id)return;const a=angleAt(e),dt=(e.timeStamp-lastT)/1000;if(dt<.008)return;
+let d=a-lastA;d=Math.atan2(Math.sin(d),Math.cos(d));
+w+=(d/dt-w)*(1-Math.exp(-dt/.15));me.a+=d;lastA=a;lastT=e.timeStamp};
+function end(e){if(!drag||e.pointerId!==id)return;drag=false;
+if(e.timeStamp-lastT>150)w=0;
+const p=Math.min(50,Math.abs(w));
+if(e.type==='pointercancel'||p<4){state='ready';w=0;$('sub').textContent='轉速不夠，再畫快一點';return}
+me.dir=Math.sign(w);me.w=p;me.x=-.66;me.vx=.5;me.vy=1.1*me.dir;
+cpu=make(.62,'--rim');pads.forEach(p=>p.cd=0);cpu.T=TYPES[Math.random()*4|0];cpu.w=18+Math.random()*24;cpu.dir=Math.random()<.5?1:-1;cpu.vx=-.5;cpu.vy=-1.1*cpu.dir;
+state='drop';t=0;$('sub').textContent='電腦派出'+cpu.T.n+'，發射！';
+if(navigator.vibrate)navigator.vibrate(40)}
+c.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+c.onpointerup=c.onpointercancel=end;
+$('again').onclick=()=>{reset();drag=false;state='ready';w=0;spark=null;$('sub').textContent='你是橘色。快速畫圈，放手和藍色電腦對撞'};
+let bits=[],stop=0,shake=0,ac;
+function clack(j){if(!ac)return;const n=ac.sampleRate*.08,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+for(let i=0;i<n;i++)d[i]=(Math.random()*.6+Math.sin(i*.35)*.4)*Math.exp(-i/(n*.18));
+const src=ac.createBufferSource(),vol=ac.createGain();src.buffer=b;vol.gain.value=Math.min(.5,.1+j*.18);src.connect(vol).connect(ac.destination);src.start()}
+function impact(x,y,j){clack(j);shake=Math.min(9,j*5);if(j>1.2)stop=.07;
+for(let i=0;i<4+j*8;i++){const a=Math.random()*TAU,v=.5+Math.random()*j*1.5;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.15+Math.random()*.25})}}
+const pads=[{a:-Math.PI/2,col:0xffd000,fx:'boost'},{a:Math.PI/6,col:0x2ee66b,fx:'jump'},{a:Math.PI*5/6,col:0xd45cff,fx:'steal'}].map(p=>Object.assign(p,{x:Math.cos(p.a)*.5,y:Math.sin(p.a)*.5,cd:0}));
+function trigger(o,foe){if(o.out||!o.w||o.air>0)return;
+for(const p of pads){if(p.cd>0||Math.hypot(o.x-p.x,o.y-p.y)>.19)continue;p.cd=4;const who=o===me?'你':'電腦';let m;
+if(p.fx==='boost'){o.w=Math.min(50,o.w+8);o.vx*=1.8;o.vy*=1.8;m='踩到加速點，轉速上升！'}
+else if(p.fx==='jump'){o.air=.6;const a=Math.atan2(foe.y-o.y,foe.x-o.x);o.vx=Math.cos(a)*1.6;o.vy=Math.sin(a)*1.6;m='彈跳起來，撲向對手！'}
+else{const n=Math.min(5,foe.w);foe.w-=n;o.w=Math.min(50,o.w+n);m='吸走對手的轉速！'}
+$('sub').textContent=who+m;impact(p.x,p.y,1.3)}}
+function step(o,dt){
+if(o.out){o.ft+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;const r=Math.hypot(o.x,o.y);if(r>1.55){o.x*=1.55/r;o.y*=1.55/r;o.vx=o.vy=0}
+if(o.ft>.7){o.vx=o.vy=0}o.w=Math.max(0,o.w-dt*10);o.a+=o.dir*o.w*dt*2;return}
+const d=Math.hypot(o.x,o.y)||.001,nx=o.x/d,ny=o.y/d,spin=Math.min(o.w/25,1);
+// 碗面坡度：越靠外越陡；軸心抓地：讓陀螺繞圈走花形軌跡
+const e=d/1.2,slope=(2.5*e+4*e*e*e)*A.k,drive=o.dir*spin*1.5*o.T.drive*Math.min(d*3,1);
+o.vx+=(-nx*slope-ny*drive-o.vx*(.18+(1-spin)*1.2))*dt;
+o.vy+=(-ny*slope+nx*drive-o.vy*(.18+(1-spin)*1.2))*dt;
+o.x+=o.vx*dt;o.y+=o.vy*dt;o.air=Math.max(0,(o.air||0)-dt);
+o.w=Math.max(0,o.w-dt*(.7+o.w*.04)*o.T.dec);o.a+=o.dir*o.w*dt*2;
+if(!o.w)o.vx=o.vy=0;
+const r=Math.hypot(o.x,o.y),lim=1.03;o.cd=Math.max(0,(o.cd||0)-dt);
+if(A.rail&&!o.cd&&o.w>12&&Math.abs(r-.78)<.035){o.cd=2;o.vx-=o.y/r*o.dir*1.3;o.vy+=o.x/r*o.dir*1.3;o.w-=.8;impact(o.x,o.y,.5)}
+if(r>lim){const ex=o.x/r,ey=o.y/r,vn=o.vx*ex+o.vy*ey;
+if(vn>A.out){o.out=true;o.ft=0;o.vx=ex*1.3;o.vy=ey*1.3;o.air=0;impact(o.x,o.y,2);return}
+o.x=ex*lim;o.y=ey*lim;if(vn>0){o.vx-=1.6*vn*ex;o.vy-=1.6*vn*ey;o.w=Math.max(0,o.w-vn*.4)}}}
+function collide(){
+if(me.out||cpu.out||me.air>0||cpu.air>0)return;
+const dx=cpu.x-me.x,dy=cpu.y-me.y,d=Math.hypot(dx,dy)||.001,min=.39;
+if(d>=min)return;
+const nx=dx/d,ny=dy/d,tx=-ny,ty=nx,push=(min-d)/2;
+me.x-=nx*push;me.y-=ny*push;cpu.x+=nx*push;cpu.y+=ny*push;
+const vn=(me.vx-cpu.vx)*nx+(me.vy-cpu.vy)*ny;
+if(vn<=0)return;
+// 接觸點的表面速度差：同向旋轉時兩邊互刮，彈得更兇
+const slip=(me.vx-cpu.vx)*tx+(me.vy-cpu.vy)*ty+(me.dir*me.w+cpu.dir*cpu.w)*.04;
+const j=vn*.92+Math.min(Math.abs(slip),2)*.18*(.6+Math.random()*.8)+(me.w||cpu.w?Math.min(.6,.25+(me.w+cpu.w)*.012):0);
+const f=Math.sign(slip)*Math.min(Math.abs(slip)*.25,j*.4);
+const km=cpu.T.atk/me.T.mass,kc=me.T.atk/cpu.T.mass;
+me.vx-=(nx*j+tx*f)*km;me.vy-=(ny*j+ty*f)*km;cpu.vx+=(nx*j+tx*f)*kc;cpu.vy+=(ny*j+ty*f)*kc;
+const a=me.w,b=cpu.w,loss=j*.5;
+me.w=Math.max(0,a-loss*(.6+b/(a+b+1))*km);cpu.w=Math.max(0,b-loss*(.6+a/(a+b+1))*kc);
+spark={x:(me.x+cpu.x)/2,y:(me.y+cpu.y)/2,t:.2};impact(spark.x,spark.y,j);
+if(navigator.vibrate)navigator.vibrate(Math.round(8+j*12))}
+function model(col,T){const g=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();g.add(tilt);tilt.add(spin);scene.add(g);
+const metal=mat(0xd5dce8,{metalness:.75,roughness:.25}),dark=mat(0x1c2435),paint=mat(col,{roughness:.3,flatShading:true});
+const cyl=(r1,r2,h,n,m,y)=>add(spin,new THREE.CylinderGeometry(r1,r2,h,n),m,y);
+cyl(.07,.012,.09,24,metal,.045);cyl(.055,.07,.05,24,dark,.11);
+cyl(.19,.09,.06,32,dark,.155);cyl(.205,.19,.04,40,metal,.2);
+// 各類型專屬刃環：[每齒角度比例, 半徑]
+const kind=TYPES.indexOf(T),n=[3,3,6,12][kind];
+const tooth=[[[0,.14],[.25,.23],[.45,.17],[.6,.19],[.8,.14]],          // 平衡：雙峰星
+[[0,.11],[.45,.15],[.98,.28],[.9,.17],[.99,.12]],                        // 攻擊：彎鉤利爪
+[[0,.2],[.15,.225],[.75,.225],[.9,.2]],                                   // 防禦：厚盾
+[[0,.19],[.5,.215]]][kind];                                               // 持久：細齒飛輪
+const sh=new THREE.Shape(),step=TAU/n;
+for(let i=0;i<n;i++)tooth.forEach(([f,r],j)=>{const q=(i+f)*step,x=Math.cos(q)*r,y=Math.sin(q)*r;i||j?sh.lineTo(x,y):sh.moveTo(x,y)});
+const geo=new THREE.ExtrudeGeometry(sh,{depth:.055,bevelEnabled:true,bevelSize:.012,bevelThickness:.018,bevelSegments:2});geo.rotateX(-Math.PI/2);
+add(spin,geo,paint,.235);
+const accent=[0xffd43b,0xff2d55,0xbfe9ff,0x39f5b0][kind],glow=mat(accent,{emissive:accent,emissiveIntensity:.35,roughness:.25});
+const around=(num,r,y,geom,m,fn)=>{for(let i=0;i<num;i++){const arm=new THREE.Group();arm.rotation.y=i*TAU/num;spin.add(arm);const x=add(arm,geom,m,y);x.position.x=r;fn&&fn(x)}};
+if(kind===0)around(3,.15,.36,new THREE.OctahedronGeometry(.05),glow,x=>x.scale.y=1.6);           // 水晶
+if(kind===1)around(3,.17,.37,new THREE.ConeGeometry(.04,.17,4),glow,x=>x.rotation.z=-1.05);      // 尖角
+if(kind===2){around(6,.19,.33,new THREE.BoxGeometry(.035,.11,.11),metal);
+add(spin,new THREE.TorusGeometry(.15,.022,8,40),glow,.34).rotation.x=Math.PI/2}                  // 護盾牆
+if(kind===3){add(spin,new THREE.TorusGeometry(.215,.028,12,48),metal,.29).rotation.x=Math.PI/2;
+add(spin,new THREE.TorusGeometry(.15,.012,8,48),glow,.34).rotation.x=Math.PI/2;
+around(12,.215,.32,new THREE.SphereGeometry(.018,8,6),glow)}                                     // 光環
+cyl(.11,.14,.05,T.hub,metal,.33);cyl(.085,.105,.045,T.hub,paint,.375);
+add(spin,new THREE.SphereGeometry(.06,24,12,0,TAU,0,Math.PI/2),dark,.395).scale.y=.6;
+add(spin,new THREE.BoxGeometry(.19,.018,.035),mat(0xffffff),.432);
+spin.traverse(x=>{if(x.isMesh)x.castShadow=true});
+const blob=add(scene,new THREE.CircleGeometry(.25,32),new THREE.MeshBasicMaterial({color:0x000814,transparent:true,depthWrite:false}));
+return{g,tilt,spin,T,blob}}
+const COL={'--hot':0xff6a13,'--rim':0x2f8bff},models={};
+function getModel(o){let m=models[o.col];if(!m||m.T!==o.T){if(m){scene.remove(m.g);scene.remove(m.blob);m.g.traverse(x=>x.geometry&&x.geometry.dispose())}m=models[o.col]=model(COL[o.col],o.T)}return m}
+const sparks=Array.from({length:40},()=>add(scene,new THREE.SphereGeometry(.014,6,4),new THREE.MeshBasicMaterial({color:0xffc43b})));
+function draw(o,h,et){
+const m=getModel(o),down=!o.w&&(state==='fight'||state==='done');
+const weak=o.w&&state!=='ready'&&state!=='wind'?Math.max(0,1-o.w/9):0;
+if(down){o.rest=(o.rest||0)+et;o.a+=o.dir*7*Math.exp(-o.rest*3)*et}else{o.rest=0;o.ph=(o.ph||0)+et*(5+weak*7)}
+const tip=down?.62+.1*Math.exp(-o.rest*4)*Math.sin(o.rest*22):weak*weak*.5,ph=o.ph||0,r=Math.hypot(o.x,o.y);
+m.g.position.set(o.x,floor(Math.min(r,1.25))+h+Math.sin(tip)*.12,o.y);
+const bx=o.x+.07,bz=o.y+.03,br=Math.min(Math.hypot(bx,bz),1.25);
+m.blob.position.set(bx,floor(br)+.018,bz);m.blob.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-2*A.h*bx,1,-2*A.h*bz).normalize());
+m.blob.material.opacity=.5-h*.4;m.blob.scale.setScalar(1+h*.5);
+if(o.out){const p=Math.min(o.ft/.7,1),rr=Math.min(Math.hypot(o.x,o.y),1.25);
+m.g.position.y=floor(rr)*(1-p)+Math.sin(p*Math.PI)*.8+p*.14;m.blob.material.opacity=0;
+m.tilt.rotation.set(p<1?o.ft*13:1.35,0,p<1?o.ft*7:0);m.spin.rotation.y=-o.a;return}
+m.tilt.rotation.set(Math.cos(ph)*tip,0,Math.sin(ph)*tip);m.spin.rotation.y=-o.a}
+function finish(){
+state='done';const a=me.out||!me.w,b=cpu.out||!cpu.w;let msg;
+if(a&&b)msg='平手！';
+else if(b){win++;msg=cpu.out?'擊飛對手，你贏了！':'你撐到最後，贏了！'}
+else{lose++;msg=me.out?'你被撞出盤外':'你先停下來了'}
+score();$('sub').textContent=msg+' 再畫圈挑戰'}
+function frame(now){
+const dt=Math.min(Math.max((now-prev)/1000,0),.03);prev=now;
+if(drag&&now-lastT>100)w*=Math.exp(-dt*8);
+let h=0;
+if(state==='ready'||state==='wind')h=.55;
+if(state==='drop'){t+=dt;const p=Math.min(t/.6,1);h=.55*(1-p*p);me.a+=me.dir*me.w*dt*2;cpu.a+=cpu.dir*cpu.w*dt*2;if(p===1){state='fight';impact(me.x,me.y,.4);impact(cpu.x,cpu.y,.4)}}
+if(state==='fight'){if(stop>0)stop-=dt;else for(let i=0;i<6&&state==='fight';i++){step(me,dt/6);step(cpu,dt/6);trigger(me,cpu);trigger(cpu,me);collide();if(me.out||cpu.out||!me.w||!cpu.w)finish()}}
+else if(state==='done'){step(me,dt);step(cpu,dt)}
+for(const p of pads){p.cd=Math.max(0,p.cd-dt);p.m.opacity=p.cd>0?.25:1;p.g.scale.setScalar(p.cd>3.5?1+(p.cd-3.5)*2:1+Math.sin(now/250)*.05)}
+draw(me,h+Math.sin((me.air||0)/.6*Math.PI)*.45,dt);if(models['--rim'])models['--rim'].g.visible=models['--rim'].blob.visible=!!cpu;if(cpu)draw(cpu,h+Math.sin((cpu.air||0)/.6*Math.PI)*.45,dt);
+bits=bits.slice(-sparks.length);for(const p of bits){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+bits=bits.filter(p=>p.t>0);
+sparks.forEach((m,i)=>{const p=bits[i];m.visible=!!p;if(p)m.position.set(p.x,floor(Math.min(Math.hypot(p.x,p.y),1.25))+.14+p.t*.3,p.y)});
+shake*=Math.exp(-dt*14);c.style.transform=shake>.3?`translate(${(Math.random()-.5)*shake*2}px,${(Math.random()-.5)*shake*2}px)`:'';
+zoom+=(((me.out||(cpu&&cpu.out))?1.38:1)-zoom)*Math.min(1,dt*5);cam.zoom=1/zoom;cam.updateProjectionMatrix();
+ren.render(scene,cam);
+const rpm=x=>Math.round(x/TAU*60*GEAR);
+$('rpm').innerHTML=rpm(state==='wind'?Math.abs(w):me.w)+'<small style="font-size:.3em"> RPM'+(cpu?'　對手 '+rpm(cpu.w):'')+'</small>';
+requestAnimationFrame(frame)}
+$('type').onclick=()=>{if(state==='drop'||state==='fight'||drag)return;ti=(ti+1)%TYPES.length;$('type').textContent='陀螺：'+TYPES[ti].n;$('again').onclick()};
+$('arena').onclick=()=>{if(state==='drop'||state==='fight'||drag)return;A=ARENAS[ai=(ai+1)%ARENAS.length];$('arena').textContent='場地：'+A.n;build();$('again').onclick()};
+build();size();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
