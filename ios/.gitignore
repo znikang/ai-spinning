@@ -1,0 +1,6 @@
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+# Generated engine frameworks; regenerate using native/project.godot
+*.xcframework/

@@ -1,0 +1,10 @@
+.godot/
+build/
+.gradle/
+/android/
+addons/hotspot/bin/
+*.keystore
+*.jks
+local.properties
+export_credentials.cfg
+.DS_Store
