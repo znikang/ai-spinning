@@ -1,0 +1,43 @@
+{
+  "platform": "iOS",
+  "name": "陀螺對撞戰",
+  "subtitle": "畫圈蓄力，與朋友來場陀螺對撞",
+  "primary_locale": "zh-Hant",
+  "bundle_id": "com.znikang.aispinning",
+  "sku": "aispinning-ios",
+  "version": "1.0.0",
+  "build": "2",
+  "price": "FREE",
+  "primary_category": "GAMES",
+  "game_categories": [
+    "ACTION",
+    "CASUAL"
+  ],
+  "copyright": "2026 Chih Kang Huang",
+  "support_url": "https://github.com/znikang/ai-spinning/issues",
+  "privacy_policy_url": "https://znikang.github.io/ai-spinning/privacy.html",
+  "marketing_url": "https://znikang.github.io/ai-spinning/",
+  "keywords": "陀螺,對戰,競技,碰撞,離線,雙人,熱點,旋轉",
+  "promotional_text": "手指快速畫圈，放手發射！挑選你的陀螺，在三種競技盤上挑戰電腦，或透過同 Wi-Fi、手機熱點與朋友對撞。",
+  "description": "用手指畫圈蓄力，放手發射陀螺！\n\n選擇平衡、攻擊、防禦或持久型，觀察轉速、掌握碰撞，在標準盤、深碗與平盤中挑戰對手。擊出對手，或維持旋轉到最後即可獲勝。\n\n【四種陀螺】\n不同的撞擊力、重量、移動力與轉速衰減，帶來不同的對戰節奏。\n\n【三種場地】\n標準盤、深碗與平盤，各有不同的坡度與出界風險。\n\n【競技盤機關】\n踩中加速、彈跳或吸收轉速的機關，讓對局出現轉機。\n\n【單人離線遊玩】\n隨時與電腦對戰，不需要帳號或網際網路。\n\n【與朋友面對面對戰】\n兩台裝置連上相同 Wi-Fi 或手機熱點，建立房間後掃描 QR code 加入，也可輸入房主 IP。iPhone 請先在系統設定開啟個人熱點。\n\n免費下載，沒有廣告或 App 內購買。掃碼影像只在裝置內處理，不保存、不上傳。",
+  "review_notes": "本 App 不需要登入；Sign-in required 請設為 No。\n\n單人測試：開啟後，在競技盤內快速畫圈蓄力，放手發射與電腦對戰。準備階段可切換四種陀螺及三種場地。\n\n雙人測試需要兩台安裝相同版本的裝置，連上同一 Wi-Fi 或手機熱點。房主按「好友對戰」→「建立房間」，另一台按「掃碼加入朋友的房間」掃房間 QR code；也可輸入房主 IP。兩人分別畫圈蓄力並放手後自動開始。iPhone 建立個人熱點需先到系統設定手動啟用，App 不會直接開啟 iOS 熱點。\n\n只在掃碼時使用相機；連線使用區域網路權限。拒絕權限不影響單人遊玩。切到背景會結束連線，回到前景後請重開房間。\n\n沒有帳號、廣告、內購、分析或追蹤服務，也沒有獎金或現金賭博。",
+  "privacy": {
+    "tracking": false,
+    "data_collected": false,
+    "rationale": "相機只在本機解碼；區網封包只服務當次對局，沒有開發者伺服器、持久化個資或分析 SDK。外部 GitHub 支援站依 GitHub 隱私政策處理使用者自行送出的問題。"
+  },
+  "review_contact": {
+    "first_name": null,
+    "last_name": null,
+    "email": null,
+    "phone": null
+  },
+  "release_option": "MANUAL",
+  "pending": [
+    "GitHub push 與 Pages 公開網址驗證",
+    "App Store Connect App 記錄、上傳及 Apple 處理",
+    "真實裝置／模擬器的必需尺寸商店截圖",
+    "審查聯絡資料與帳號合約／適用地區聲明",
+    "年齡分級問卷依實際 App 內容完成，讓 Apple 計算分級"
+  ]
+}

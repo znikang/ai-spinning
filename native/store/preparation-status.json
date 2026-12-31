@@ -1,0 +1,17 @@
+{
+  "prepared_at": "2026-12-31",
+  "version": "1.0.0",
+  "build": "2",
+  "bundle_id": "com.znikang.aispinning",
+  "team_id": "4J2Y3R5P59",
+  "latest_pck_sha256": "2f55844e54fb65d315af9d1d16e769446abd391641775c90497a214ce22906d9",
+  "archive": "succeeded",
+  "app_store_export": "succeeded",
+  "uploaded": false,
+  "submitted_for_review": false,
+  "price": "FREE",
+  "github_push": "blocked: invalid saved HTTPS credential; SSH has no accepted key; GitHub CLI login required",
+  "github_pages": "prepared source in docs; awaiting authenticated push and Pages activation",
+  "app_store_record": "not created: session expired when loading bundle IDs",
+  "screenshots": "physical iPhone captured only after foreground activation; required large iPhone and iPad sets remain pending"
+}

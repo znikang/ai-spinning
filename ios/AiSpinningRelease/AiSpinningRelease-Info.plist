@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>zh_TW</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(INFOPLIST_KEY_CFBundleDisplayName)</string>
 	<key>CFBundleExecutable</key>
@@ -27,7 +27,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<false />
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -35,14 +35,9 @@
 	<key>UIFileSharingEnabled</key>
 	<false/>
 	<key>UIRequiredDeviceCapabilities</key>
-	<array>
-			</array>
+	<array/>
 	<key>NSCameraUsageDescription</key>
 	<string>用來掃描朋友的房間 QR code 加入陀螺對戰，影像只在本機處理、不保存或上傳。</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string></string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string></string>
 	<key>UIRequiresFullScreen</key>
 	<true/>
 	<key>UIStatusBarHidden</key>
@@ -55,14 +50,16 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
-	<key>NSLocalNetworkUsageDescription</key><string>用於在同一個 Wi-Fi 或手機熱點與另一台手機進行陀螺對戰。</string><key>ITSAppUsesNonExemptEncryption</key><false/>
-
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>用於在同一個 Wi-Fi 或手機熱點與另一台手機進行陀螺對戰。</string>
 	<key>UILaunchStoryboardName</key>
-<string>Launch Screen</string>
-	<key>CADisableMinimumFrameDurationOnPhone</key><true/>
+	<string>Launch Screen</string>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
-		<key>UIApplicationSupportsMultipleScenes</key><false/>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
 		<key>UISceneConfigurations</key>
 		<dict>
 			<key>UIWindowSceneSessionRoleApplication</key>
