@@ -1,6 +1,7 @@
 extends RefCounted
 const Encoder = preload("res://vendor/qrcode/qr_code.gd")
 const PORT: int = 28741
+const VERSION: int = 2
 const PREFIX := "aispinning://join?"
 
 static func is_lan_ip(value: String) -> bool:
@@ -14,7 +15,7 @@ static func is_lan_ip(value: String) -> bool:
 static func room_code(address: String) -> String:
 	if not is_lan_ip(address):
 		return ""
-	return PREFIX+"v=1&ip="+address+"&port="+str(PORT)
+	return PREFIX+"v="+str(VERSION)+"&ip="+address+"&port="+str(PORT)
 
 static func parse_room(text: String) -> Dictionary:
 	if text.length() > 160 or not text.begins_with(PREFIX):
@@ -25,7 +26,7 @@ static func parse_room(text: String) -> Dictionary:
 		if pair.size() != 2 or values.has(pair[0]) or pair[0] not in ["v","ip","port"]:
 			return {}
 		values[pair[0]] = pair[1]
-	if values.size() != 3 or values.get("v") != "1" or values.get("port") != str(PORT) or not is_lan_ip(values.get("ip","")):
+	if values.size() != 3 or values.get("v") != str(VERSION) or values.get("port") != str(PORT) or not is_lan_ip(values.get("ip","")):
 		return {}
 	return {"ip":values.ip,"port":PORT}
 

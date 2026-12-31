@@ -31,3 +31,18 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path native --script tests/pairing_test.gd
           "$GODOT_BIN" --headless --path native --script tests/scanner_state_test.gd
+
+      - name: Snapshot interpolation with jitter and loss
+        run: '"$GODOT_BIN" --headless --path native --script tests/snapshot_buffer_test.gd'
+
+      - name: Gesture driven charging preview
+        run: '"$GODOT_BIN" --headless --path native --script tests/charge_preview_test.gd'
+
+      - name: Redesigned UI and match controls
+        run: '"$GODOT_BIN" --headless --path native --script tests/ui_flow_test.gd'
+
+      - name: Web physics golden trace and arena framing
+        run: |
+          "$GODOT_BIN" --headless --path native --script tests/web_physics_test.gd
+          "$GODOT_BIN" --headless --path native --script tests/physics_effects_test.gd
+          "$GODOT_BIN" --headless --path native --script tests/arena_layout_test.gd

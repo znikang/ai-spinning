@@ -4,14 +4,16 @@ signal status_changed(text: String)
 signal opponent_changed(connected: bool)
 signal launch_received(power: float, kind: int)
 signal state_received(data: Dictionary)
+signal preview_received(angle: float, kind: int, gesture: int, round_id: int)
 signal round_reset(arena: int)
 const PORT: int = 28741
-const PROTOCOL: int = 1
+const PROTOCOL: int = preload("res://scripts/pairing.gd").VERSION
 var role: String = "solo"
 var opponent: int = 0
 var peer: ENetMultiplayerPeer
 var connecting: bool = false
 var connect_time: float = 0.0
+var snapshot_sequence: int = 0
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_connected)
@@ -111,8 +113,24 @@ func _submit(power: float, kind: int) -> void:
 		return
 	launch_received.emit(power, kind)
 
+func send_preview(angle: float, kind: int, gesture: int, round_id: int) -> void:
+	if role == "guest" and opponent == 1:
+		_preview.rpc_id(1,angle,kind,gesture,round_id)
+
+@rpc("any_peer", "call_remote", "unreliable_ordered", 2)
+func _preview(angle: float, kind: int, gesture: int, round_id: int) -> void:
+	if role != "host" or multiplayer.get_remote_sender_id() != opponent:
+		return
+	if not is_finite(angle) or absf(angle)>100000.0 or kind<0 or kind>3 or gesture<0 or round_id<0:
+		return
+	preview_received.emit(angle,kind,gesture,round_id)
+
 func send_state(data: Dictionary) -> void:
 	if role == "host" and opponent:
+		snapshot_sequence += 1
+		data["sequence"] = snapshot_sequence
+		if not data.has("server_time"):
+			data["server_time"] = Time.get_ticks_usec()*0.000001
 		_state.rpc_id(opponent, data)
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)

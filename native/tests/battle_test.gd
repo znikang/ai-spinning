@@ -34,7 +34,7 @@ func _initialize() -> void:
 	battle.phase = "fight"
 	battle.tops[0].w = 0.0
 	battle.tops[1].w = 0.0
-	battle.step(1.0/120.0)
+	battle.step(1.0/60.0)
 	check(battle.winner==-1,"Simultaneous stop should draw")
 	battle.reset(2)
 	check(battle.tops.is_empty() and battle.phase=="ready" and battle.arena==2,"Reset clears battle")

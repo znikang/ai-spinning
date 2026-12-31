@@ -11,7 +11,8 @@ func _initialize() -> void:
 	for address in ["192.168.1.20","10.0.0.2","172.20.10.1"]:
 		var text := Pairing.room_code(address)
 		check(Pairing.parse_room(text).get("ip")==address,"Room QR round-trip")
-	for text in ["https://example.com/","aispinning://join?v=2&ip=192.168.1.20&port=28741","aispinning://join?v=1&ip=8.8.8.8&port=28741","aispinning://join?v=1&ip=127.0.0.1&port=28741","aispinning://join?v=1&ip=192.168.1.20&port=80","aispinning://join?v=1&ip=192.168.1.20&port=28741&ip=10.0.0.2","aispinning://join?v=1&ip=192.168.1.20&port=28741&extra=1","WIFI:T:WPA;S:test;P:password;;"]:
+	var base := Pairing.room_code("192.168.1.20")
+	for text in ["https://example.com/",base.replace("v="+str(Pairing.VERSION),"v=99"),base.replace("192.168.1.20","8.8.8.8"),base.replace("192.168.1.20","127.0.0.1"),base.replace("port=28741","port=80"),base+"&ip=10.0.0.2",base+"&extra=1","WIFI:T:WPA;S:test;P:password;;"]:
 		check(Pairing.parse_room(text).is_empty(),"Reject unrelated or invalid room code")
 	for address in ["0.0.0.0","192.168.1.999","172.32.0.1","::1","8.8.8.8"]:
 		check(Pairing.room_code(address).is_empty(),"Reject non-LAN address")
