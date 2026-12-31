@@ -10,8 +10,10 @@
   "uploaded": false,
   "submitted_for_review": false,
   "price": "FREE",
-  "github_push": "blocked: invalid saved HTTPS credential; SSH has no accepted key; GitHub CLI login required",
-  "github_pages": "prepared source in docs; awaiting authenticated push and Pages activation",
+  "github_push": "verified: remote main c86a0ec includes release commits 9ed64a3 and d6de997",
+  "github_pages": "live: main /docs; support and privacy returned HTTP 200 on 2026-12-31",
   "app_store_record": "not created: session expired when loading bundle IDs",
-  "screenshots": "physical iPhone captured only after foreground activation; required large iPhone and iPad sets remain pending"
+  "screenshots": "physical iPhone captured only after foreground activation; required large iPhone and iPad sets remain pending",
+  "privacy_policy_url": "https://znikang.github.io/ai-spinning/privacy.html",
+  "support_page_url": "https://znikang.github.io/ai-spinning/"
 }
