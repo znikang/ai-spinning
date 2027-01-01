@@ -4,7 +4,7 @@
   "subtitle": "畫圈蓄力，與朋友來場陀螺對撞",
   "primary_locale": "zh-Hant",
   "bundle_id": "com.znikang.aispinning",
-  "sku": "aispinning-ios",
+  "sku": "com.znikang.aispinning",
   "version": "1.0.0",
   "build": "2",
   "price": "FREE",
@@ -13,8 +13,8 @@
     "ACTION",
     "CASUAL"
   ],
-  "copyright": "2026 Chih Kang Huang",
-  "support_url": "https://github.com/znikang/ai-spinning/issues",
+  "copyright": "2026 at Zkang",
+  "support_url": "https://znikang.github.io/ai-spinning/",
   "privacy_policy_url": "https://znikang.github.io/ai-spinning/privacy.html",
   "marketing_url": "https://znikang.github.io/ai-spinning/",
   "keywords": "陀螺,對戰,競技,碰撞,離線,雙人,熱點,旋轉",
@@ -34,9 +34,10 @@
   },
   "release_option": "MANUAL",
   "pending": [
-    "App Store Connect App 記錄、上傳及 Apple 處理",
-    "真實裝置／模擬器的必需尺寸商店截圖",
-    "審查聯絡資料與帳號合約／適用地區聲明",
-    "年齡分級問卷依實際 App 內容完成，讓 Apple 計算分級"
-  ]
+    "Physical-device recording and documented QA for Apple Guideline 2.1",
+    "Complete seven-point reply and App Review Notes using verified recording details",
+    "Confirm required iPad screenshots and remaining compliance/content-rights declarations"
+  ],
+  "app_store_id": "6854455085",
+  "store_version": "1.0"
 }

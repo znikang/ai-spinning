@@ -1,0 +1,32 @@
+DRAFT — replace every bracketed field and complete the real recording/physical QA before sending. No recording is currently attached.
+
+Hello App Review,
+
+Thank you for your review. The requested information is provided below.
+
+1. Physical-device recording and QA
+Recording: [ATTACH A REAL PHYSICAL-DEVICE RECORDING OR INSERT ITS ACCESSIBLE URL].
+Device: [EXACT IPHONE 17 MODEL]. OS: [ACTUAL OS VERSION AFTER UPDATING TO THE LATEST PUBLIC RELEASE]. App version: 1.0.0, build 2.
+[Complete after checking the recording: it starts on the Home Screen, shows launching the app, a complete single-player match, changing top/arena selections, and the optional two-device LAN flow. Add the actual physical-device QA results, including iPad, before sending.]
+The app has no account creation/login, user-generated content, messaging, paid features, or purchases, so those demonstration flows do not apply.
+
+2. Purpose and audience
+陀螺對撞戰 is a native 3D spinning-top battle game for general casual-game players. It provides short, skill-based entertainment through gesture-driven launching, four top types, three arenas, and local competition with a computer or a nearby friend. It supports offline single-player play without an account.
+
+3. Setup and main features
+No credentials, subscription, or sample files are required. Launch the app and draw circles rapidly inside the arena; release to launch against the computer. Before a match, the top and arena buttons cycle through their selections. Use 重新準備 or 再挑戰一次 to start another round.
+For multiplayer, install the same version on two devices and connect both to the same Wi-Fi or personal hotspot. On the host, select 好友對戰 > 建立房間. On the second device, select 掃碼加入朋友的房間 and scan the host's room QR code, or enter the host's IP. Both players charge and release to start. Allow Local Network access on both devices; Camera access is needed only for scanning. On iPhone, Personal Hotspot is enabled in system Settings, not by the app. Backgrounding ends the session; return and create/join a new room. Denying these permissions does not prevent single-player play.
+
+4. Services, tools, and platforms
+The game uses Godot 4.6.3 for native rendering/local gameplay and ENet for direct LAN communication. On iOS, NativeCameraPlugin and QRPlugin integrate Apple's camera/Vision APIs; QR generation and decoding are local. Noto Sans TC is bundled for text. No backend, AI service, external data provider, authentication provider, payment processor, advertising, or analytics service is used for core functionality. GitHub Pages hosts the privacy/support pages; GitHub Issues is an optional external support site, not a gameplay service.
+
+5. Regional behavior
+There are no app-defined region-specific features or content, geolocation requirements, or regional feature flags. The app functions consistently in the regions where it is offered. The interface is Traditional Chinese. Optional LAN play depends on the devices' local connectivity and OS permissions.
+
+6. Regulated services and third-party material
+The app does not provide healthcare, finance, gambling, or other regulated professional services. The spinning tops and arenas are created programmatically for this project, without franchise characters or branded commercial assets. There is no music or video content. Open-source components use their applicable MIT or SIL Open Font License terms; notices are available in the in-app 說明 screen. Relevant license texts can be provided in the accompanying open-source notices archive.
+
+7. In-App Purchase
+There are no In-App Purchases, subscriptions, paid features, ads, real-money stakes, prizes, or payouts. All current game features are available with the free download.
+
+Thank you.
